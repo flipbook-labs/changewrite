@@ -149,7 +149,7 @@ runs:
       if: inputs.require-entry == 'true'
       shell: bash
       env:
-        BASE_REF: ${{ github.base_ref }}
+        BASE_REF: ${{ github.event.pull_request.base.ref || github.base_ref }}
         PUBLISH_BRANCH: ${{ inputs.branch }}
       run: |
         set -euo pipefail

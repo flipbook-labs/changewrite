@@ -28,6 +28,7 @@ local readPublishBranch = require("@root/release/readPublishBranch")
 local readReleaseSummary = require("@root/release/readReleaseSummary")
 local releaseTypes = require("@root/release/types")
 local resolveBaseBranch = require("@root/release/resolveBaseBranch")
+local resolvePullRequestMergeBase = require("@root/release/resolvePullRequestMergeBase")
 local runFixes = require("@root/fixes/runFixes")
 local splitLines = require("@root/release/splitLines")
 local types = require("@root/cli/types")
@@ -318,7 +319,12 @@ local function run()
 		return
 	end
 
+	local githubEvent = readGithubEvent()
+	local prHeadSha = getPullRequestHeadSha(githubEvent)
 	local baseRef = parser:get("base")
+	if not baseRef then
+		baseRef = resolvePullRequestMergeBase(prHeadSha)
+	end
 	if not baseRef then
 		local baseBranch = resolveBaseBranch()
 		if not baseBranch then
@@ -362,7 +368,7 @@ local function run()
 		table.insert(candidates, line)
 	end
 
-	local head = getPullRequestHeadSha(readGithubEvent()) or "HEAD"
+	local head = prHeadSha or "HEAD"
 	local baseAdditions = collectBaseAdditions(baseRef, head, dir)
 	local addedEntries: { string } = {}
 	for _, entry in detectAddedEntries(candidates, dir) do
