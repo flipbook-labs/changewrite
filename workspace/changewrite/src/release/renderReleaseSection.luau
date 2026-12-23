@@ -70,8 +70,13 @@ local function renderReleaseSection(
 			such as a PR that backfills entries. It sorts by when its own PR
 			merged, so it lands among the changes it came before. If that
 			merge isn't in the history, it sorts by the commit that added it.
+
+			A focused entry that doesn't name its PR belongs to the pull request
+			being previewed, which merges after everything already pending. It
+			has no time, so it sorts last instead of by its branch commit, which
+			can be older than entries merged since.
 		]]
-		local time = if change.pr then prTimes[change.pr] or origin.addedAt else origin.addedAt
+		local time = if change.pr then prTimes[change.pr] or origin.addedAt elseif isFocused then nil else origin.addedAt
 		if time then
 			addedAt[copy] = time
 		end
