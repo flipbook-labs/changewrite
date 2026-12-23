@@ -1,8 +1,8 @@
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local fs = require("@std/fs")
 local path = require("@std/path")
 local process = require("@std/process")
-local richterm = require("@lpm/batteries@v1.0.1-nightly.20261115/richterm")
+local richterm = require("@lpm/batteries@v1.0.1-nightly.20261219/richterm")
 
 local chomp = require("@root/chomp")
 local collectUnreleasedChanges = require("@root/release/collectUnreleasedChanges")
@@ -11,6 +11,7 @@ local findStaleChipAssets = require("@root/chips/findStaleChipAssets")
 local findSummaryProblems = require("@root/entries/findSummaryProblems")
 local getAssetsDir = require("@root/chips/getAssetsDir")
 local getCurrentBranch = require("@root/release/getCurrentBranch")
+local getPullRequestHeadSha = require("@root/release/getPullRequestHeadSha")
 local getUnreleasedChangesDir = require("@root/release/getUnreleasedChangesDir")
 local isPublishBranch = require("@root/release/isPublishBranch")
 local isSameRepositoryPullRequest = require("@root/release/isSameRepositoryPullRequest")
@@ -26,6 +27,7 @@ local readPublishBranch = require("@root/release/readPublishBranch")
 local readReleaseSummary = require("@root/release/readReleaseSummary")
 local releaseTypes = require("@root/release/types")
 local resolveBaseBranch = require("@root/release/resolveBaseBranch")
+local resolvePullRequestMergeBase = require("@root/release/resolvePullRequestMergeBase")
 local runFixes = require("@root/fixes/runFixes")
 local types = require("@root/cli/types")
 
@@ -232,7 +234,12 @@ local function run()
 		return
 	end
 
+	local githubEvent = readGithubEvent()
+	local prHeadSha = getPullRequestHeadSha(githubEvent)
 	local baseRef = parser:get("base")
+	if not baseRef then
+		baseRef = resolvePullRequestMergeBase(prHeadSha)
+	end
 	if not baseRef then
 		local baseBranch = resolveBaseBranch()
 		if not baseBranch then

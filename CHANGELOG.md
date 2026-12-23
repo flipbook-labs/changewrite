@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.17.1
+
+Fixes 1
+
+### Fixes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/changewrite/main/.changes/assets/kind-cli-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/changewrite/main/.changes/assets/kind-cli-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/changewrite/main/.changes/assets/kind-cli-light.png" alt="CLI" height="18" align="texttop" /></picture> Diff pull requests against the synthetic merge commit's base parent so stacked PRs count only their own changelog entries. ([#136](https://github.com/flipbook-labs/changewrite/pull/136))
+
 ## v0.17.0
 
 > [!WARNING]

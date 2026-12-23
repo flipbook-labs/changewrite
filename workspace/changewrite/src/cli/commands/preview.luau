@@ -1,4 +1,4 @@
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local path = require("@std/path")
 local process = require("@std/process")
 
@@ -20,6 +20,7 @@ local releaseTypes = require("@root/release/types")
 local renderPreviewComment = require("@root/release/renderPreviewComment")
 local renderReleaseSection = require("@root/release/renderReleaseSection")
 local resolveBaseBranch = require("@root/release/resolveBaseBranch")
+local resolvePullRequestMergeBase = require("@root/release/resolvePullRequestMergeBase")
 local resolveReleaseVersion = require("@root/release/resolveReleaseVersion")
 local types = require("@root/cli/types")
 local usesRichNotes = require("@root/release/notes/usesRichNotes")
@@ -40,8 +41,9 @@ parser:add("help", "flag", {
 	help = "Show this help message",
 })
 
+-- Picks the base the same way `check` does, so both count the same entries.
 local function resolveBaseRef(): string
-	local baseRef = parser:get("base")
+	local baseRef = parser:get("base") or resolvePullRequestMergeBase(getPullRequestHeadSha(readGithubEvent()))
 	if baseRef then
 		return baseRef
 	end

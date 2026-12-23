@@ -5,17 +5,7 @@ local notesTypes = require("@root/release/notes/types")
 local renderRichChangelogSection = require("@root/release/notes/renderRichChangelogSection")
 local types = require("@root/release/types")
 
-type ChangeFlag = types.ChangeFlag
 type UnreleasedChange = types.UnreleasedChange
-
-type EntryFields = {
-	category: string?,
-	kind: string?,
-	flags: { ChangeFlag }?,
-	highlight: string?,
-	pr: number?,
-	body: string?,
-}
 
 local REPO = "https://github.com/acme/widget"
 
@@ -30,20 +20,6 @@ local CHIPS: notesTypes.ChipMarkup = {
 	["flag/Security"] = "[security]",
 }
 
-local function entry(summary: string, fields: EntryFields): UnreleasedChange
-	return {
-		bump = "patch",
-		category = fields.category or "Changes",
-		summary = summary,
-		body = fields.body,
-		kind = fields.kind,
-		flags = fields.flags or {},
-		highlight = fields.highlight,
-		pr = fields.pr,
-		file = path.parse(summary),
-	}
-end
-
 -- The focus for a changelog preview of the entries with these summaries.
 local function focusOn(...: string): types.Focus
 	local focus: types.Focus = {}
@@ -56,29 +32,55 @@ end
 test.suite("renderRichChangelogSection", function(suite)
 	suite:case("lays out a release from action to information", function(assert)
 		local section = renderRichChangelogSection("2.0.0", {
-			entry("Remove the old loader.", {
+			{
+				bump = "patch",
 				category = "Features",
+				summary = "Remove the old loader.",
+				body = "Call the new loader instead.",
 				kind = "engine",
 				flags = { "Breaking" },
 				highlight = "A new loader",
 				pr = 9,
-				body = "Call the new loader instead.",
-			}),
-			entry("Add an embedded runtime.", {
+				file = path.parse("Remove the old loader."),
+			},
+			{
+				bump = "patch",
 				category = "Features",
+				summary = "Add an embedded runtime.",
+				body = "It runs inside a live experience.",
 				kind = "engine",
+				flags = {},
 				highlight = "Embedded runtime",
 				pr = 5,
-				body = "It runs inside a live experience.",
-			}),
-			entry("Add a docs page.", {
+				file = path.parse("Add an embedded runtime."),
+			},
+			{
+				bump = "patch",
 				category = "Features",
-				kind = "docs",
-				pr = 6,
+				summary = "Add a docs page.",
 				body = "It covers the embedded runtime.",
-			}),
-			entry("Fix a crash on reload.", { category = "Fixes", kind = "ui", pr = 7 }),
-			entry("Restructure CI.", { category = "Internal", pr = 3 }),
+				kind = "docs",
+				flags = {},
+				pr = 6,
+				file = path.parse("Add a docs page."),
+			},
+			{
+				bump = "patch",
+				category = "Fixes",
+				summary = "Fix a crash on reload.",
+				kind = "ui",
+				flags = {},
+				pr = 7,
+				file = path.parse("Fix a crash on reload."),
+			},
+			{
+				bump = "patch",
+				category = "Internal",
+				summary = "Restructure CI.",
+				flags = {},
+				pr = 3,
+				file = path.parse("Restructure CI."),
+			},
 		}, {
 			categories = { "Features", "Fixes", "Internal" },
 			collapsed = { "Internal" },
@@ -149,7 +151,16 @@ test.suite("renderRichChangelogSection", function(suite)
 	suite:case("shows a collapsed category's first entries and folds the rest under a toggle", function(assert)
 		local entries: { UnreleasedChange } = {}
 		for index = 1, 7 do
-			table.insert(entries, entry(`Chore {index}.`, { category = "Internal", kind = "docs", pr = index }))
+			local change: UnreleasedChange = {
+				bump = "patch",
+				category = "Internal",
+				summary = `Chore {index}.`,
+				kind = "docs",
+				flags = {},
+				pr = index,
+				file = path.parse(`Chore {index}.`),
+			}
+			table.insert(entries, change)
 		end
 
 		local section = renderRichChangelogSection("1.0.1", entries, {
@@ -193,7 +204,14 @@ test.suite("renderRichChangelogSection", function(suite)
 	suite:case("leaves out the toggle when a collapsed category fits in its visible count", function(assert)
 		local entries: { UnreleasedChange } = {}
 		for index = 1, 5 do
-			table.insert(entries, entry(`Chore {index}.`, { category = "Internal" }))
+			local change: UnreleasedChange = {
+				bump = "patch",
+				category = "Internal",
+				summary = `Chore {index}.`,
+				flags = {},
+				file = path.parse(`Chore {index}.`),
+			}
+			table.insert(entries, change)
 		end
 
 		local section = renderRichChangelogSection("1.0.1", entries, {
@@ -207,8 +225,20 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("folds every entry of a collapsed category when none are visible", function(assert)
 		local section = renderRichChangelogSection("1.0.1", {
-			entry("Chore 1.", { category = "Internal" }),
-			entry("Chore 2.", { category = "Internal" }),
+			{
+				bump = "patch",
+				category = "Internal",
+				summary = "Chore 1.",
+				flags = {},
+				file = path.parse("Chore 1."),
+			},
+			{
+				bump = "patch",
+				category = "Internal",
+				summary = "Chore 2.",
+				flags = {},
+				file = path.parse("Chore 2."),
+			},
 		}, {
 			collapsed = { "Internal" },
 			collapsedVisible = 0,
@@ -227,7 +257,14 @@ test.suite("renderRichChangelogSection", function(suite)
 	suite:case("shows every entry of a collapsed category when the count is math.huge", function(assert)
 		local entries: { UnreleasedChange } = {}
 		for index = 1, 20 do
-			table.insert(entries, entry(`Chore {index}.`, { category = "Internal" }))
+			local change: UnreleasedChange = {
+				bump = "patch",
+				category = "Internal",
+				summary = `Chore {index}.`,
+				flags = {},
+				file = path.parse(`Chore {index}.`),
+			}
+			table.insert(entries, change)
 		end
 
 		local section = renderRichChangelogSection("1.0.1", entries, {
@@ -241,7 +278,14 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("renders no banner when the release needs no action", function(assert)
 		local section = renderRichChangelogSection("1.1.0", {
-			entry("Add a thing.", { kind = "engine" }),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Add a thing.",
+				kind = "engine",
+				flags = {},
+				file = path.parse("Add a thing."),
+			},
 		}, {
 			collapsed = {},
 			chips = CHIPS,
@@ -263,7 +307,14 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("recommends updating when an entry is flagged as a security fix", function(assert)
 		local section = renderRichChangelogSection("1.0.1", {
-			entry("Escape story names.", { kind = "ui", flags = { "Security" } }),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Escape story names.",
+				kind = "ui",
+				flags = { "Security" },
+				file = path.parse("Escape story names."),
+			},
 		}, {
 			collapsed = {},
 			chips = CHIPS,
@@ -275,9 +326,30 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("builds the TL;DR from highlight titles when there is no summary", function(assert)
 		local section = renderRichChangelogSection("1.2.0", {
-			entry("One.", { highlight = "Alpha" }),
-			entry("Two.", { highlight = "Beta" }),
-			entry("Three.", { highlight = "Gamma" }),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "One.",
+				flags = {},
+				highlight = "Alpha",
+				file = path.parse("One."),
+			},
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Two.",
+				flags = {},
+				highlight = "Beta",
+				file = path.parse("Two."),
+			},
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Three.",
+				flags = {},
+				highlight = "Gamma",
+				file = path.parse("Three."),
+			},
 		}, {
 			collapsed = {},
 		})
@@ -287,9 +359,29 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("keeps a category's entries in the order given, whatever their kind", function(assert)
 		local section = renderRichChangelogSection("1.0.0", {
-			entry("Plain.", {}),
-			entry("Engine.", { kind = "engine" }),
-			entry("Docs.", { kind = "docs" }),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Plain.",
+				flags = {},
+				file = path.parse("Plain."),
+			},
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Engine.",
+				kind = "engine",
+				flags = {},
+				file = path.parse("Engine."),
+			},
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Docs.",
+				kind = "docs",
+				flags = {},
+				file = path.parse("Docs."),
+			},
 		}, {
 			collapsed = {},
 			chips = CHIPS,
@@ -305,7 +397,14 @@ test.suite("renderRichChangelogSection", function(suite)
 	suite:case("names the command to run when a chip hasn't been generated", function(assert)
 		local success, err = pcall(function()
 			return renderRichChangelogSection("1.0.0", {
-				entry("Add a thing.", { kind = "engine" }),
+				{
+					bump = "patch",
+					category = "Changes",
+					summary = "Add a thing.",
+					kind = "engine",
+					flags = {},
+					file = path.parse("Add a thing."),
+				},
 			}, {
 				collapsed = {},
 			})
@@ -317,7 +416,14 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("links a pull request by number when the repository is unknown", function(assert)
 		local section = renderRichChangelogSection("1.0.0", {
-			entry("Fix it.", { pr = 12 }),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Fix it.",
+				flags = {},
+				pr = 12,
+				file = path.parse("Fix it."),
+			},
 		}, {
 			collapsed = {},
 		})
@@ -327,7 +433,15 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("keeps a bullet on an entry with no chips, with its body collapsed under it", function(assert)
 		local section = renderRichChangelogSection("1.0.0", {
-			entry("Fix it.", { pr = 12, body = "Details here." }),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Fix it.",
+				body = "Details here.",
+				flags = {},
+				pr = 12,
+				file = path.parse("Fix it."),
+			},
 		}, {
 			collapsed = {},
 		})
@@ -344,11 +458,16 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("keeps a heading in an entry body from ending the release", function(assert)
 		local section = renderRichChangelogSection("1.0.0", {
-			entry("Add a new API.", {
-				kind = "engine",
-				highlight = "A new API",
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Add a new API.",
 				body = "## Migration\n\nCall the new one.",
-			}),
+				kind = "engine",
+				flags = {},
+				highlight = "A new API",
+				file = path.parse("Add a new API."),
+			},
 		}, {
 			collapsed = {},
 			chips = CHIPS,
@@ -362,17 +481,36 @@ test.suite("renderRichChangelogSection", function(suite)
 		assert.neq(section:find("> #### Migration", 1, true), nil)
 		assert.neq(section:find("#### Why", 1, true), nil)
 	end)
+
 	suite:case("previews a breaking entry with the banner, the stats line, and its section", function(assert)
 		local section = renderRichChangelogSection("2.0.0", {
-			entry("Remove the old loader.", {
+			{
+				bump = "major",
 				category = "Features",
+				summary = "Remove the old loader.",
+				body = "Call the new loader instead.",
 				kind = "engine",
 				flags = { "Breaking" },
 				pr = 9,
-				body = "Call the new loader instead.",
-			}),
-			entry("Fix a crash on reload.", { category = "Fixes", kind = "ui", pr = 7 }),
-			entry("Restructure CI.", { category = "Internal", pr = 3 }),
+				file = path.parse("Remove the old loader."),
+			},
+			{
+				bump = "patch",
+				category = "Fixes",
+				summary = "Fix a crash on reload.",
+				kind = "ui",
+				flags = {},
+				pr = 7,
+				file = path.parse("Fix a crash on reload."),
+			},
+			{
+				bump = "patch",
+				category = "Internal",
+				summary = "Restructure CI.",
+				flags = {},
+				pr = 3,
+				file = path.parse("Restructure CI."),
+			},
 		}, {
 			categories = { "Features", "Fixes", "Internal" },
 			collapsed = { "Internal" },
@@ -403,9 +541,24 @@ test.suite("renderRichChangelogSection", function(suite)
 	end)
 
 	suite:case("cuts a category down to the focused entry and one neighbor on each side", function(assert)
-		local entries = { entry("Add a thing.", { category = "Features" }) }
+		local entries: { UnreleasedChange } = {
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add a thing.",
+				flags = {},
+				file = path.parse("Add a thing."),
+			},
+		}
 		for index = 1, 5 do
-			table.insert(entries, entry(`Fix {index}.`, { category = "Fixes" }))
+			local change: UnreleasedChange = {
+				bump = "patch",
+				category = "Fixes",
+				summary = `Fix {index}.`,
+				flags = {},
+				file = path.parse(`Fix {index}.`),
+			}
+			table.insert(entries, change)
 		end
 
 		local section = renderRichChangelogSection("1.0.1", entries, {
@@ -441,7 +594,14 @@ test.suite("renderRichChangelogSection", function(suite)
 	suite:case("keeps a collapsed category's toggle and full count when the focused entry is folded", function(assert)
 		local entries: { UnreleasedChange } = {}
 		for index = 1, 5 do
-			table.insert(entries, entry(`Chore {index}.`, { category = "Internal" }))
+			local change: UnreleasedChange = {
+				bump = "patch",
+				category = "Internal",
+				summary = `Chore {index}.`,
+				flags = {},
+				file = path.parse(`Chore {index}.`),
+			}
+			table.insert(entries, change)
 		end
 
 		local section = renderRichChangelogSection("1.0.1", entries, {
@@ -479,7 +639,14 @@ test.suite("renderRichChangelogSection", function(suite)
 	suite:case("cuts a collapsed category's folded entries when the focused entry is visible", function(assert)
 		local entries: { UnreleasedChange } = {}
 		for index = 1, 5 do
-			table.insert(entries, entry(`Chore {index}.`, { category = "Internal" }))
+			local change: UnreleasedChange = {
+				bump = "patch",
+				category = "Internal",
+				summary = `Chore {index}.`,
+				flags = {},
+				file = path.parse(`Chore {index}.`),
+			}
+			table.insert(entries, change)
 		end
 
 		local section = renderRichChangelogSection("1.0.1", entries, {
@@ -510,8 +677,22 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("shows the TL;DR built from highlights when a focused entry is highlighted", function(assert)
 		local section = renderRichChangelogSection("1.2.0", {
-			entry("One.", { highlight = "Alpha" }),
-			entry("Two.", { highlight = "Beta" }),
+			{
+				bump = "minor",
+				category = "Changes",
+				summary = "One.",
+				highlight = "Alpha",
+				flags = {},
+				file = path.parse("One."),
+			},
+			{
+				bump = "minor",
+				category = "Changes",
+				summary = "Two.",
+				highlight = "Beta",
+				flags = {},
+				file = path.parse("Two."),
+			},
 		}, {
 			collapsed = {},
 			focus = focusOn("One."),
@@ -522,8 +703,21 @@ test.suite("renderRichChangelogSection", function(suite)
 
 	suite:case("cuts a hand-written TL;DR and a banner no focused entry calls for", function(assert)
 		local section = renderRichChangelogSection("2.0.0", {
-			entry("Remove the old loader.", { flags = { "Breaking" } }),
-			entry("Add a thing.", { highlight = "A thing" }),
+			{
+				bump = "major",
+				category = "Changes",
+				summary = "Remove the old loader.",
+				flags = { "Breaking" },
+				file = path.parse("Remove the old loader."),
+			},
+			{
+				bump = "minor",
+				category = "Changes",
+				summary = "Add a thing.",
+				highlight = "A thing",
+				flags = {},
+				file = path.parse("Add a thing."),
+			},
 		}, {
 			collapsed = {},
 			summary = {

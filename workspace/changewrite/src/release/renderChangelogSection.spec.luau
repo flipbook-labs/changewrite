@@ -2,30 +2,18 @@ local path = require("@std/path")
 local test = require("@std/test")
 
 local renderChangelogSection = require("@root/release/renderChangelogSection")
-local types = require("@root/release/types")
-
-type UnreleasedChange = types.UnreleasedChange
-
-local function entry(
-	bump: "major" | "minor" | "patch",
-	category: string,
-	summary: string,
-	body: string?
-): UnreleasedChange
-	return {
-		bump = bump,
-		category = category,
-		summary = summary,
-		body = body,
-		flags = {},
-		file = path.parse(summary),
-	}
-end
 
 test.suite("renderChangelogSection", function(suite)
 	suite:case("indents an entry's body under its bullet as plain paragraphs", function(assert)
 		local section = renderChangelogSection("0.4.0", {
-			entry("minor", "Features", "Add change partials.", "Each one is a file.\n\nSee the README."),
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add change partials.",
+				body = "Each one is a file.\n\nSee the README.",
+				flags = {},
+				file = path.parse("Add change partials."),
+			},
 		}, { "Features" })
 
 		assert.eq(
@@ -46,8 +34,20 @@ test.suite("renderChangelogSection", function(suite)
 
 	suite:case("orders category headings from the configuration", function(assert)
 		local section = renderChangelogSection("0.4.0", {
-			entry("minor", "Features", "Add change partials."),
-			entry("patch", "Dependencies", "Upgrade Lute."),
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add change partials.",
+				flags = {},
+				file = path.parse("Add change partials."),
+			},
+			{
+				bump = "patch",
+				category = "Dependencies",
+				summary = "Upgrade Lute.",
+				flags = {},
+				file = path.parse("Upgrade Lute."),
+			},
 		}, {
 			"Features",
 			"Fixes",
@@ -73,8 +73,20 @@ test.suite("renderChangelogSection", function(suite)
 
 	suite:case("sorts unrestricted category headings", function(assert)
 		local section = renderChangelogSection("0.4.0", {
-			entry("minor", "Features", "Add change partials."),
-			entry("patch", "Dependencies", "Upgrade Lute."),
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add change partials.",
+				flags = {},
+				file = path.parse("Add change partials."),
+			},
+			{
+				bump = "patch",
+				category = "Dependencies",
+				summary = "Upgrade Lute.",
+				flags = {},
+				file = path.parse("Upgrade Lute."),
+			},
 		})
 
 		assert.eq(
@@ -95,8 +107,20 @@ test.suite("renderChangelogSection", function(suite)
 
 	suite:case("keeps multiple entries in the same category", function(assert)
 		local section = renderChangelogSection("1.0.0", {
-			entry("patch", "Changes", "First."),
-			entry("patch", "Changes", "Second."),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "First.",
+				flags = {},
+				file = path.parse("First."),
+			},
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Second.",
+				flags = {},
+				file = path.parse("Second."),
+			},
 		})
 
 		assert.eq(
@@ -115,7 +139,13 @@ test.suite("renderChangelogSection", function(suite)
 
 	suite:case("indents multi-line bodies under the bullet", function(assert)
 		local section = renderChangelogSection("1.0.0", {
-			entry("minor", "Changes", "First paragraph.\n\nSecond paragraph."),
+			{
+				bump = "minor",
+				category = "Changes",
+				summary = "First paragraph.\n\nSecond paragraph.",
+				flags = {},
+				file = path.parse("First paragraph.\n\nSecond paragraph."),
+			},
 		})
 
 		assert.eq(
@@ -134,7 +164,13 @@ test.suite("renderChangelogSection", function(suite)
 
 	suite:case("strips a leading v from the version", function(assert)
 		local section = renderChangelogSection("v2.1.0", {
-			entry("patch", "Changes", "Hi."),
+			{
+				bump = "patch",
+				category = "Changes",
+				summary = "Hi.",
+				flags = {},
+				file = path.parse("Hi."),
+			},
 		})
 
 		assert.eq(section:match("^## (%S+)"), "v2.1.0")
@@ -142,9 +178,28 @@ test.suite("renderChangelogSection", function(suite)
 
 	suite:case("previews only the categories with focused entries, cutting the rest", function(assert)
 		local section = renderChangelogSection("0.4.0", {
-			entry("minor", "Features", "Add one thing."),
-			entry("minor", "Features", "Add another thing."),
-			entry("patch", "Fixes", "Fix a crash.", "It happened on reload."),
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add one thing.",
+				flags = {},
+				file = path.parse("Add one thing."),
+			},
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add another thing.",
+				flags = {},
+				file = path.parse("Add another thing."),
+			},
+			{
+				bump = "patch",
+				category = "Fixes",
+				summary = "Fix a crash.",
+				body = "It happened on reload.",
+				flags = {},
+				file = path.parse("Fix a crash."),
+			},
 		}, { "Features", "Fixes" }, {
 			[tostring(path.parse("Fix a crash."))] = true,
 		})
