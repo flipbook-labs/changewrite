@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.17.2
+
+Internal 1
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/changewrite/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/changewrite/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/changewrite/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Upgrade the Luau toolchain and package pins, enable Lute's if_same_then_else lint, and remove Selene. ([#138](https://github.com/flipbook-labs/changewrite/pull/138))
+
 ## v0.17.1
 
 Fixes 1

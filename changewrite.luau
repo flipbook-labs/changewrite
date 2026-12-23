@@ -2,7 +2,7 @@ return {
 	categories = { "Features", "Fixes", "Changes", "Dependencies", "Internal" },
 	collapsed = { "Internal" },
 	version = {
-		current = "0.17.1",
+		current = "0.17.2",
 		mirror = {
 			{ file = "workspace/changewrite/pkg.luau" },
 			{ file = "workspace/png/pkg.luau" },
