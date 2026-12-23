@@ -175,4 +175,48 @@ test.suite("renderChangelogSection", function(suite)
 
 		assert.eq(section:match("^## (%S+)"), "v2.1.0")
 	end)
+
+	suite:case("previews only the categories with focused entries, cutting the rest", function(assert)
+		local section = renderChangelogSection("0.4.0", {
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add one thing.",
+				flags = {},
+				file = path.parse("Add one thing."),
+			},
+			{
+				bump = "minor",
+				category = "Features",
+				summary = "Add another thing.",
+				flags = {},
+				file = path.parse("Add another thing."),
+			},
+			{
+				bump = "patch",
+				category = "Fixes",
+				summary = "Fix a crash.",
+				body = "It happened on reload.",
+				flags = {},
+				file = path.parse("Fix a crash."),
+			},
+		}, { "Features", "Fixes" }, {
+			[tostring(path.parse("Fix a crash."))] = true,
+		})
+
+		assert.eq(
+			section,
+			table.concat({
+				"## v0.4.0",
+				"",
+				"…",
+				"",
+				"### Fixes",
+				"",
+				"- Fix a crash.",
+				"",
+				"  It happened on reload.",
+			}, "\n")
+		)
+	end)
 end)
