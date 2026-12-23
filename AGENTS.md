@@ -12,7 +12,7 @@ Complete every step below before you write any code, tests, changelog entries, o
    rokit install && lute run install
    ```
 
-   `rokit install` puts `lute`, `luau-lsp`, `stylua`, and `selene` on PATH. `lute run install` copies the dependencies into `.lpm/<key>@<rev>` folders, and code requires them through the `lpm` alias in `.config.luau`, which `lute compile` bundles into the binary. The shared skills library is a dev dependency, so it lands in `.lpm/` for you to read but is not bundled into the binary. Without this step the skills are not on disk.
+   `rokit install` puts `lute`, `luau-lsp`, and `stylua` on PATH. `lute run install` copies the dependencies into `.lpm/<key>@<rev>` folders, and code requires them through the `lpm` alias in `.config.luau`, which `lute compile` bundles into the binary. The shared skills library is a dev dependency, so it lands in `.lpm/` for you to read but is not bundled into the binary. Without this step the skills are not on disk.
 
 2. Find the skills folder: it's `.lpm/agent-skills@<rev>`, with the `rev` pinned in [`pkg.luau`](pkg.luau). Use that path wherever `<skills>` appears below.
 
@@ -37,7 +37,7 @@ Skills are living documents. When your work here contradicts a skill (a renamed 
 
 ## Repo specifics
 
-- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, `stylua`, and `selene` on PATH.
+- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, and `stylua` on PATH.
 - `lute run --list` shows the available scripts: `install` (set up dependencies), `analyze` (stylua, the CodeQuality lint rules, and luau-lsp checks), and `build` (compile the `changewrite` binary into `build/`).
 - Tests are `*.spec.luau` files alongside the code they cover. Run the suite with `lute test`.
 - The GitHub Action is defined in [`action.yml`](action.yml). The repository is a Lute package workspace: the root [`pkg.luau`](pkg.luau) has no name or version, and each folder under `workspace/` is a member with its own `pkg.luau`. Changewrite itself is the [`workspace/changewrite`](workspace/changewrite) member: the CLI, plus the glue that reads `changewrite.luau` and connects the other members. Those are libraries that stand on their own: [`semver`](workspace/semver) parses and steps versions, and Changewrite draws its release-notes chips with [`png`](workspace/png), [`truetype`](workspace/truetype), and [`vector`](workspace/vector). A member depends on another through a path dependency in its `pkg.luau` and requires it through the root `@workspace` alias, such as `@workspace/semver`. Its CLI entry point is [`cli.luau`](workspace/changewrite/cli.luau), which dispatches into [`src/cli/`](workspace/changewrite/src/cli). The release logic it drives lives in [`src/release/`](workspace/changewrite/src/release).

@@ -2,40 +2,18 @@ local test = require("@std/test")
 
 local readGlyphOutline = require("./readGlyphOutline")
 
--- Builds a big-endian `glyf` entry from 16-bit values and raw bytes.
-local function glyphBytes(parts: { { kind: "i16" | "u8", value: number } }): buffer
-	local size = 0
-	for _, part in parts do
-		size += if part.kind == "i16" then 2 else 1
-	end
-	local data = buffer.create(size)
-	local cursor = 0
-	for _, part in parts do
-		if part.kind == "i16" then
-			local value = part.value % 0x10000
-			buffer.writeu8(data, cursor, bit32.rshift(value, 8))
-			buffer.writeu8(data, cursor + 1, bit32.band(value, 0xFF))
-			cursor += 2
-		else
-			buffer.writeu8(data, cursor, part.value)
-			cursor += 1
-		end
-	end
-	return data
+-- Builds a big-endian `glyf` entry from encoded 16-bit values and raw bytes.
+local function glyphBytes(parts: { string }): buffer
+	return buffer.fromstring(table.concat(parts))
 end
 
-local function i16(value: number): { kind: "i16" | "u8", value: number }
-	return {
-		kind = "i16",
-		value = value,
-	}
+local function i16(value: number): string
+	local unsigned = value % 0x10000
+	return string.char(bit32.rshift(unsigned, 8), bit32.band(unsigned, 0xFF))
 end
 
-local function u8(value: number): { kind: "i16" | "u8", value: number }
-	return {
-		kind = "u8",
-		value = value,
-	}
+local function u8(value: number): string
+	return string.char(value)
 end
 
 test.suite("readGlyphOutline", function(suite)

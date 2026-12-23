@@ -1,4 +1,4 @@
-local toml = require("@lpm/batteries@v1.0.1-nightly.20261115/toml")
+local toml = require("@lpm/batteries@v1.0.1-nightly.20261219/toml")
 
 local canonicalFlag = require("@root/release/canonicalFlag")
 local constants = require("@root/release/constants")

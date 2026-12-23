@@ -1,4 +1,4 @@
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 
 local format = require("@self/format")
 local root = require("@self/root")
