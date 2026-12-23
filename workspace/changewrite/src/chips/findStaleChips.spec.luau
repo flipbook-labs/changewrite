@@ -6,17 +6,25 @@ local types = require("@root/chips/types")
 
 type ChipStyle = types.ChipStyle
 
-local function style(name: string): ChipStyle
-	return {
-		group = "kind",
-		name = name,
-		text = name,
-		colorMode = {
-			light = { color = "#7c5cff" },
-			dark = { color = "#7c5cff" },
-		},
-	}
-end
+local ENGINE: ChipStyle = {
+	group = "kind",
+	name = "engine",
+	text = "engine",
+	colorMode = {
+		light = { color = "#7c5cff" },
+		dark = { color = "#7c5cff" },
+	},
+}
+
+local DOCS: ChipStyle = {
+	group = "kind",
+	name = "docs",
+	text = "docs",
+	colorMode = {
+		light = { color = "#7c5cff" },
+		dark = { color = "#7c5cff" },
+	},
+}
 
 -- Stands in for the drawn files: each file's contents are its own name.
 local function draw(planned: { planChips.PlannedChip }): { [string]: string }
@@ -31,7 +39,7 @@ end
 
 test.suite("findStaleChips", function(suite)
 	suite:case("passes when every file matches what would be drawn", function(assert)
-		local planned = planChips({ style("engine") })
+		local planned = planChips({ ENGINE })
 		local drawn = draw(planned)
 
 		assert.eq(#findStaleChips(planned, drawn, function(name: string): string?
@@ -40,7 +48,7 @@ test.suite("findStaleChips", function(suite)
 	end)
 
 	suite:case("reports a chip whose files are missing", function(assert)
-		local planned = planChips({ style("engine") })
+		local planned = planChips({ ENGINE })
 
 		local stale = findStaleChips(planned, draw(planned), function(name: string): string?
 			return if name:match("%.png$") then nil else name
@@ -49,7 +57,7 @@ test.suite("findStaleChips", function(suite)
 	end)
 
 	suite:case("reports a chip whose files differ once per chip", function(assert)
-		local planned = planChips({ style("engine"), style("docs") })
+		local planned = planChips({ ENGINE, DOCS })
 
 		local stale = findStaleChips(planned, draw(planned), function(name: string): string?
 			return if name:match("^kind%-engine") then "an earlier look" else name

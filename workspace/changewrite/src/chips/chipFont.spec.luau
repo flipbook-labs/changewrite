@@ -2,7 +2,7 @@ local fs = require("@std/fs")
 local path = require("@std/path")
 local test = require("@std/test")
 
-local base64 = require("@lpm/batteries@v1.0.1-nightly.20261115/base64")
+local base64 = require("@lpm/batteries@v1.0.1-nightly.20261219/base64")
 
 local fontData = require("@root/chips/fontData")
 local getChipFont = require("@root/chips/getChipFont")
